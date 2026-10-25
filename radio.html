@@ -381,6 +381,8 @@
 
     <!-- Chapter list of the Καινή Διαθήκη (made by the Apps Script). If missing, that folder hides itself. -->
     <script src="bible-tracks.js"></script>
+    <!-- Links of the Καθίσματα in Drive (made by the Apps Script). If missing, they open on YouTube. -->
+    <script src="psalter-tracks.js"></script>
 
     <script>
         // ============================================================
@@ -441,6 +443,11 @@
             { k: 19, psalms: '134–142', yt: 's_AA0LXF6Ws' },
             { k: 20, psalms: '143–150', yt: 'GvpJqmmP12E' }
         ];
+
+        // If psalter-tracks.js exists, the Καθίσματα play inside the app
+        if (typeof PSALTER_URLS !== 'undefined') {
+            PSALTER.forEach(t => { if (PSALTER_URLS[t.k]) t.url = PSALTER_URLS[t.k]; });
+        }
 
         const player = document.getElementById('audioPlayer');
         const playerBar = document.getElementById('playerBar');
