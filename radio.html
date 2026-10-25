@@ -198,7 +198,7 @@
             box-shadow: 0 12px 30px rgba(0,0,0,0.6);
         }
 
-        .now-playing { min-width: 0; }
+        .now-playing { flex: 1; min-width: 0; }
 
         .now-playing-title {
             font-size: 16px;
@@ -219,6 +219,9 @@
         .controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
         .control-btn {
+            -webkit-appearance: none;
+            appearance: none;
+            flex-shrink: 0;
             background: none;
             border: none;
             color: var(--text-primary);
@@ -232,7 +235,7 @@
             justify-content: center;
         }
 
-        .control-btn svg { width: 22px; height: 22px; }
+        .control-btn svg { width: 22px; height: 22px; display: block; flex-shrink: 0; }
 
         /* ---- «Τι παίζει;» sheet ---- */
         .sheet-backdrop {
@@ -266,32 +269,90 @@
         .sheet-btn.spotify { background: #1db954; color: #000; }
         .sheet-help { font-size: 15px; line-height: 1.5; color: var(--text-primary); margin: 0 0 18px 0; }
         .sheet-help b { color: var(--accent-color); }
+
+        /* ---- Folders ---- */
+        .folder-icon {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: rgba(10,132,255,0.18); color: var(--accent-color);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0;
+        }
+        .chevron { color: var(--text-secondary); font-size: 22px; flex-shrink: 0; }
+        .view { display: none; }
+        .view.active { display: block; }
+        .view-top {
+            max-width: 480px; margin: 18px auto 6px auto;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .back-btn {
+            -webkit-appearance: none; appearance: none;
+            background: none; border: none; padding: 6px 0;
+            color: var(--accent-color); font-size: 17px; font-family: inherit; cursor: pointer;
+        }
+        .view-title {
+            max-width: 480px; margin: 4px auto 16px auto;
+            font-size: 30px; font-weight: 700; letter-spacing: -0.5px;
+        }
+        .row-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+        .ext-badge { font-size: 12px; color: var(--text-secondary); flex-shrink: 0; }
+        .book-row.active .book-name { color: var(--accent-color); }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>Το Ραδιάκι μας</h1>
-        <p>της οικογένειας Μπακόλα · χωρίς διαφημίσεις ♥</p>
-    </header>
+    <!-- ===================== HOME ===================== -->
+    <div class="view active" id="view-home">
+        <header>
+            <h1>Το Ραδιάκι μας</h1>
+            <p>της οικογένειας Μπακόλα · χωρίς διαφημίσεις ♥</p>
+        </header>
 
-    <div class="section-title">Ραδιόφωνο</div>
-    <div class="station-list" id="stationList"></div>
+        <div class="section-title">Ραδιόφωνο</div>
+        <div class="station-list" id="stationList"></div>
 
-    <div id="bibleSection" style="display:none;">
-        <div class="section-title">Καινή Διαθήκη</div>
+        <div class="section-title">Βιβλιοθήκη</div>
+        <div class="station-list">
+            <div class="station-card" onclick="go('audio')">
+                <div style="display:flex;align-items:center;gap:14px;">
+                    <div class="folder-icon">🎧</div>
+                    <div class="station-info"><h2>Ηχητικά</h2><p>Καινή Διαθήκη · Ψαλτήριο</p></div>
+                </div>
+                <span class="chevron">›</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== ΗΧΗΤΙΚΑ ===================== -->
+    <div class="view" id="view-audio">
+        <div class="view-top"><button class="back-btn" onclick="go('home')">‹ Αρχική</button></div>
+        <div class="view-title">Ηχητικά</div>
+
         <div class="station-list">
             <div class="station-card resume-card" id="resumeCard">
-                <div class="station-info">
-                    <h2>Συνέχεια</h2>
-                    <p id="resumeText"></p>
-                </div>
+                <div class="station-info"><h2>Συνέχεια</h2><p id="resumeText"></p></div>
                 <div class="play-btn">▶</div>
             </div>
         </div>
+
+        <div class="station-list" id="folderList"></div>
+    </div>
+
+    <!-- ===================== ΚΑΙΝΗ ΔΙΑΘΗΚΗ ===================== -->
+    <div class="view" id="view-nt">
+        <div class="view-top"><button class="back-btn" onclick="go('audio')">‹ Ηχητικά</button></div>
+        <div class="view-title">Καινή Διαθήκη</div>
         <div class="book-list" id="bookList"></div>
     </div>
 
+    <!-- ===================== ΨΑΛΤΗΡΙΟ ===================== -->
+    <div class="view" id="view-ps">
+        <div class="view-top"><button class="back-btn" onclick="go('audio')">‹ Ηχητικά</button></div>
+        <div class="view-title">Καθίσματα Ψαλτηρίου</div>
+        <div class="book-list" id="psList"></div>
+        <p class="row-sub" id="psNote" style="max-width:480px;margin:12px auto 0 auto;text-align:center;"></p>
+    </div>
+
+    <!-- ===================== PLAYER BAR ===================== -->
     <div class="player-bar" id="playerBar">
         <div class="now-playing">
             <div class="now-playing-title" id="currentName">—</div>
@@ -299,10 +360,10 @@
         </div>
         <div class="controls">
             <button onclick="whatsPlaying()" id="songBtn" class="control-btn" aria-label="Τι παίζει;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             </button>
             <button onclick="shareNow()" class="control-btn" aria-label="Κοινοποίηση">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
             </button>
             <button onclick="togglePlay()" id="playPauseBtn" class="control-btn" aria-label="Αναπαραγωγή/Παύση">⏸</button>
         </div>
@@ -318,14 +379,13 @@
 
     <audio id="audioPlayer" preload="none"></audio>
 
-    <!-- The chapter list. If this file is missing, the Bible section simply stays hidden. -->
+    <!-- Chapter list of the Καινή Διαθήκη (made by the Apps Script). If missing, that folder hides itself. -->
     <script src="bible-tracks.js"></script>
 
     <script>
         // ============================================================
-        //  STATIONS — the only part you ever need to edit.
-        //  Every URL MUST start with https:// (GitHub Pages is https,
-        //  and browsers silently block http:// audio on https pages).
+        //  STATIONS — the only part you ever need to edit for radio.
+        //  Every URL MUST start with https://
         // ============================================================
         const STATIONS = [
             {
@@ -352,13 +412,44 @@
             }
         ];
 
+        // ============================================================
+        //  ΚΑΘΙΣΜΑΤΑ ΨΑΛΤΗΡΙΟΥ
+        //  Today each one opens on YouTube (yt). When you have the mp3s
+        //  in Drive, add  url: 'https://drive.google.com/...'  to each
+        //  line and it will play inside the app instead.
+        // ============================================================
+        const PS_PLAYLIST = 'PLRiNQAag-JxClu-SAitbpKiJ7NPsfd_iK';
+        const PSALTER = [
+            { k: 1,  psalms: '1–8',     yt: 'RULK3X3F9hY' },
+            { k: 2,  psalms: '9–16',    yt: '747Z99_NRjU' },
+            { k: 3,  psalms: '17–23',   yt: 'P07-vyALAFM' },
+            { k: 4,  psalms: '24–31',   yt: 'ZwFodjqJJ6g' },
+            { k: 5,  psalms: '32–36',   yt: 'ePuAcQPNhmU' },
+            { k: 6,  psalms: '37–45',   yt: 'ANM5IrEOymg' },
+            { k: 7,  psalms: '46–54',   yt: 'dhjCtPfo6Ak' },
+            { k: 8,  psalms: '55–62',   yt: 'pIm385SMkwY' },
+            { k: 9,  psalms: '63–69',   yt: 'cTx4ng0CNGo' },
+            { k: 10, psalms: '70–76',   yt: 'yY2w8L3UMZw' },
+            { k: 11, psalms: '77–84',   yt: 'pjZD_ltyAmc' },
+            { k: 12, psalms: '85–90',   yt: '8W5QWmr-MiM' },
+            { k: 13, psalms: '91–100',  yt: 'Sd8NOZApq-A' },
+            { k: 14, psalms: '101–104', yt: 'X64nrr3Kp7E' },
+            { k: 15, psalms: '105–108', yt: 'zQYnJeLAN7o' },
+            { k: 16, psalms: '109–117', yt: 'B5q2oKYKU_4' },
+            { k: 17, psalms: '118',     yt: 'Km2aXcnyfBs' },
+            { k: 18, psalms: '119–133', yt: 'a4p2d9cX4T0' },
+            { k: 19, psalms: '134–142', yt: 's_AA0LXF6Ws' },
+            { k: 20, psalms: '143–150', yt: 'GvpJqmmP12E' }
+        ];
+
         const player = document.getElementById('audioPlayer');
         const playerBar = document.getElementById('playerBar');
         const nameLabel = document.getElementById('currentName');
         const statusText = document.getElementById('statusText');
         const playPauseBtn = document.getElementById('playPauseBtn');
+        const songBtn = document.getElementById('songBtn');
 
-        // What is playing now: { type: 'radio', i } or { type: 'bible', i }
+        // What is playing now: { type: 'radio', i }  or  { type: 'audio', col: 'nt' | 'ps', i }
         let current = null;
 
         function setStatus(text, isError) {
@@ -369,6 +460,19 @@
         function showBar(title) {
             nameLabel.innerText = title;
             playerBar.style.display = 'flex';
+        }
+
+        function esc(t) {
+            return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        }
+
+        // ---------------- Navigation between folders ----------------
+        function go(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + view).classList.add('active');
+            window.scrollTo(0, 0);
+            if (view === 'audio') refreshResume();
+            try { sessionStorage.setItem('radiaki-view', view); } catch (e) {}
         }
 
         // ---------------- Radio ----------------
@@ -383,19 +487,22 @@
             stationList.appendChild(card);
         });
 
-        function highlightStation(i) {
+        function highlight() {
             document.querySelectorAll('#stationList .station-card').forEach((c, idx) => {
-                c.classList.toggle('active', idx === i);
+                c.classList.toggle('active', !!current && current.type === 'radio' && current.i === idx);
+            });
+            document.querySelectorAll('[data-col]').forEach(el => {
+                el.classList.toggle('active', !!current && current.type === 'audio' &&
+                    current.col === el.dataset.col && current.i === Number(el.dataset.idx));
             });
         }
 
         function playStation(i) {
             const s = STATIONS[i];
             current = { type: 'radio', i: i };
-            document.getElementById('songBtn').style.display = 'flex';
+            songBtn.style.display = 'flex';
             showBar(s.name);
-            highlightStation(i);
-            highlightChapter(-1);
+            highlight();
             setMediaSession(s.name, s.sub);
 
             setStatus('Σύνδεση...');
@@ -407,11 +514,7 @@
             });
         }
 
-        // ---------------- Καινή Διαθήκη ----------------
-        const HAS_BIBLE = typeof BIBLE_TRACKS !== 'undefined' && BIBLE_TRACKS.length > 0;
-        const TRACKS = HAS_BIBLE ? BIBLE_TRACKS : [];
-        const SAVE_KEY = 'radiaki-bible-position';
-
+        // ---------------- Audio collections ----------------
         // Turns the file-name spelling ("A KORINTHIOYS") into the proper Greek title
         function bookTitle(raw) {
             const s = raw.toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim();
@@ -441,25 +544,49 @@
             if (has('IAKOB', 'IAKOV', 'JAMES')) return 'Ιακώβου';
             if (has('PETR')) return pre + 'Πέτρου';
             if (has('IOYD', 'IOUD', 'JUDE')) return 'Ιούδα';
-            return raw; // unknown spelling: show it as it is
+            return raw;
         }
 
-        function trackLabel(t) {
-            return bookTitle(t.book) + (t.ch === 0 ? ' · Εισαγωγή' : ' · Κεφ. ' + t.ch);
-        }
+        const NT = (typeof BIBLE_TRACKS !== 'undefined') ? BIBLE_TRACKS : [];
 
-        if (HAS_BIBLE) {
-            document.getElementById('bibleSection').style.display = 'block';
+        const COLLECTIONS = {
+            nt: {
+                tracks: NT,
+                label: t => bookTitle(t.book) + (t.ch === 0 ? ' · Εισαγωγή' : ' · Κεφ. ' + t.ch),
+                album: 'Καινή Διαθήκη'
+            },
+            ps: {
+                tracks: PSALTER,
+                label: t => 'Κάθισμα ' + t.k + ' · Ψαλμοί ' + t.psalms,
+                album: 'Ψαλτήριο'
+            }
+        };
+
+        const SAVE_KEY = 'radiaki-audio-position';
+
+        // ---- Ηχητικά: list of folders ----
+        const folderList = document.getElementById('folderList');
+        function addFolder(icon, title, sub, view) {
+            const card = document.createElement('div');
+            card.className = 'station-card';
+            card.innerHTML =
+                '<div style="display:flex;align-items:center;gap:14px;">' +
+                    '<div class="folder-icon">' + icon + '</div>' +
+                    '<div class="station-info"><h2>' + title + '</h2><p>' + sub + '</p></div>' +
+                '</div><span class="chevron">›</span>';
+            card.onclick = () => go(view);
+            folderList.appendChild(card);
+        }
+        if (NT.length) addFolder('📖', 'Καινή Διαθήκη', '27 βιβλία', 'nt');
+        addFolder('🕯️', 'Καθίσματα Ψαλτηρίου', PSALTER.length + ' Καθίσματα', 'ps');
+
+        // ---- Καινή Διαθήκη: books -> chapters ----
+        if (NT.length) {
             const bookList = document.getElementById('bookList');
-
-            // Group chapters by book, keeping the original order
             const books = [];
-            TRACKS.forEach((t, idx) => {
+            NT.forEach((t, idx) => {
                 let b = books[books.length - 1];
-                if (!b || b.key !== t.book) {
-                    b = { key: t.book, items: [] };
-                    books.push(b);
-                }
+                if (!b || b.key !== t.book) { b = { key: t.book, items: [] }; books.push(b); }
                 b.items.push(idx);
             });
 
@@ -468,16 +595,17 @@
                 row.className = 'book-row';
                 row.innerHTML =
                     '<span class="book-name">' + bookTitle(b.key) + '</span>' +
-                    '<span class="book-meta">' + b.items.filter(i => TRACKS[i].ch > 0).length + ' κεφ. ›</span>';
+                    '<span class="book-meta">' + b.items.filter(i => NT[i].ch > 0).length + ' κεφ. ›</span>';
 
                 const grid = document.createElement('div');
                 grid.className = 'chapters';
                 b.items.forEach(idx => {
                     const chip = document.createElement('button');
                     chip.className = 'chip';
+                    chip.dataset.col = 'nt';
                     chip.dataset.idx = idx;
-                    chip.innerText = TRACKS[idx].ch === 0 ? 'Εισ.' : TRACKS[idx].ch;
-                    chip.onclick = () => playChapter(idx, 0);
+                    chip.innerText = NT[idx].ch === 0 ? 'Εισ.' : NT[idx].ch;
+                    chip.onclick = () => playAudio('nt', idx, 0);
                     grid.appendChild(chip);
                 });
 
@@ -485,44 +613,52 @@
                     const open = !grid.classList.contains('open');
                     document.querySelectorAll('.chapters.open').forEach(g => g.classList.remove('open'));
                     document.querySelectorAll('.book-row.open').forEach(r => r.classList.remove('open'));
-                    if (open) {
-                        grid.classList.add('open');
-                        row.classList.add('open');
-                    }
+                    if (open) { grid.classList.add('open'); row.classList.add('open'); }
                 };
 
                 bookList.appendChild(row);
                 bookList.appendChild(grid);
             });
-
-            // "Συνέχεια" card: where you stopped last time
-            const saved = loadPosition();
-            if (saved && TRACKS[saved.i]) {
-                const card = document.getElementById('resumeCard');
-                document.getElementById('resumeText').innerText = trackLabel(TRACKS[saved.i]);
-                card.style.display = 'flex';
-                card.onclick = () => playChapter(saved.i, saved.t || 0);
-            }
         }
 
-        function highlightChapter(idx) {
-            document.querySelectorAll('.chip').forEach(c => {
-                c.classList.toggle('active', Number(c.dataset.idx) === idx);
-            });
+        // ---- Ψαλτήριο: list of Καθίσματα ----
+        const psList = document.getElementById('psList');
+        PSALTER.forEach((t, idx) => {
+            const row = document.createElement('div');
+            row.className = 'book-row';
+            row.dataset.col = 'ps';
+            row.dataset.idx = idx;
+            row.innerHTML =
+                '<div><div class="book-name">Κάθισμα ' + t.k + '</div>' +
+                '<div class="row-sub">Ψαλμοί ' + t.psalms + '</div></div>' +
+                (t.url ? '<span class="chevron">▶</span>' : '<span class="ext-badge">YouTube ↗</span>');
+            row.onclick = () => {
+                if (t.url) {
+                    playAudio('ps', idx, 0);
+                } else {
+                    window.open('https://www.youtube.com/watch?v=' + t.yt + '&list=' + PS_PLAYLIST, '_blank', 'noopener');
+                }
+            };
+            psList.appendChild(row);
+        });
+        if (PSALTER.some(t => !t.url)) {
+            document.getElementById('psNote').innerText =
+                'Ανοίγουν στο YouTube και συνεχίζουν αυτόματα στο επόμενο Κάθισμα.';
         }
 
+        // ---- Playback of an audio track ----
         let resumeAt = 0;
 
-        function playChapter(idx, startAt) {
-            const t = TRACKS[idx];
-            if (!t) return;
-            current = { type: 'bible', i: idx };
-            document.getElementById('songBtn').style.display = 'none';
+        function playAudio(col, idx, startAt) {
+            const c = COLLECTIONS[col];
+            const t = c.tracks[idx];
+            if (!t || !t.url) return;
+            current = { type: 'audio', col: col, i: idx };
             resumeAt = startAt || 0;
-            showBar(trackLabel(t));
-            highlightStation(-1);
-            highlightChapter(idx);
-            setMediaSession(trackLabel(t), 'Καινή Διαθήκη');
+            songBtn.style.display = 'none';
+            showBar(c.label(t));
+            highlight();
+            setMediaSession(c.label(t), c.album);
 
             setStatus('Φόρτωση...');
             player.src = t.url;
@@ -532,47 +668,57 @@
             });
         }
 
+        // Next / previous track that can play inside the app
+        function step(dir) {
+            if (!current || current.type !== 'audio') return;
+            const list = COLLECTIONS[current.col].tracks;
+            let j = current.i + dir;
+            while (j >= 0 && j < list.length && !list[j].url) j += dir;
+            if (j >= 0 && j < list.length) playAudio(current.col, j, 0);
+        }
+
         player.addEventListener('loadedmetadata', () => {
-            if (current && current.type === 'bible' && resumeAt > 0) {
+            if (current && current.type === 'audio' && resumeAt > 0) {
                 player.currentTime = resumeAt;
                 resumeAt = 0;
             }
         });
 
-        // When a chapter ends, go straight to the next one
-        player.addEventListener('ended', () => {
-            if (current && current.type === 'bible' && current.i + 1 < TRACKS.length) {
-                playChapter(current.i + 1, 0);
-            }
-        });
+        player.addEventListener('ended', () => step(1));
 
         // Remember the position every few seconds
         let lastSave = 0;
         player.addEventListener('timeupdate', () => {
-            if (!current || current.type !== 'bible') return;
+            if (!current || current.type !== 'audio') return;
             const now = Date.now();
             if (now - lastSave < 5000) return;
             lastSave = now;
-            savePosition(current.i, Math.floor(player.currentTime));
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify({ col: current.col, i: current.i, t: Math.floor(player.currentTime) }));
+            } catch (e) {}
         });
 
-        function savePosition(i, t) {
-            try { localStorage.setItem(SAVE_KEY, JSON.stringify({ i: i, t: t })); } catch (e) {}
-        }
-
-        function loadPosition() {
-            try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; }
+        function refreshResume() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {}
+            const card = document.getElementById('resumeCard');
+            const c = saved && COLLECTIONS[saved.col];
+            const t = c && c.tracks[saved.i];
+            if (!t || !t.url) { card.style.display = 'none'; return; }
+            document.getElementById('resumeText').innerText = c.label(t);
+            card.style.display = 'flex';
+            card.onclick = () => playAudio(saved.col, saved.i, saved.t || 0);
         }
 
         // ---------------- Shared player logic ----------------
         player.addEventListener('playing', () => {
-            setStatus(current && current.type === 'bible' ? 'Ακρόαση' : 'Ζωντανά');
+            setStatus(current && current.type === 'audio' ? 'Ακρόαση' : 'Ζωντανά');
             playPauseBtn.innerText = '⏸';
         });
         player.addEventListener('waiting', () => setStatus('Φόρτωση...'));
         player.addEventListener('error', () => {
             if (!current) return;
-            setStatus(current.type === 'bible' ? 'Το κεφάλαιο δεν φορτώνει' : 'Ο σταθμός δεν απαντά', true);
+            setStatus(current.type === 'audio' ? 'Δεν φορτώνει' : 'Ο σταθμός δεν απαντά', true);
             playPauseBtn.innerText = '▶';
         });
 
@@ -582,7 +728,7 @@
                 if (current.type === 'radio') {
                     playStation(current.i);      // live: reconnect to "now"
                 } else {
-                    player.play();               // chapter: continue where you were
+                    player.play();               // recording: continue where you were
                 }
             } else {
                 player.pause();
@@ -606,10 +752,6 @@
         function closeSheet() {
             sheet.classList.remove('open');
             backdrop.style.display = 'none';
-        }
-
-        function esc(t) {
-            return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
         }
 
         // Asks the station for the current song. Returns {artist, title} or null.
@@ -696,7 +838,7 @@
             }
         }
 
-        // Lock screen / Control Center: title, artwork, and next/previous chapter
+        // Lock screen / Control Center: title, artwork, next/previous
         function setMediaSession(title, artist) {
             if (!('mediaSession' in navigator)) return;
             navigator.mediaSession.metadata = new MediaMetadata({
@@ -705,16 +847,18 @@
                 album: 'Το Ραδιάκι μας',
                 artwork: [{ src: 'apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
             });
-            const isBible = current && current.type === 'bible';
+            const isAudio = current && current.type === 'audio';
             try {
-                navigator.mediaSession.setActionHandler('nexttrack', isBible
-                    ? () => { if (current.i + 1 < TRACKS.length) playChapter(current.i + 1, 0); }
-                    : null);
-                navigator.mediaSession.setActionHandler('previoustrack', isBible
-                    ? () => { if (current.i > 0) playChapter(current.i - 1, 0); }
-                    : null);
+                navigator.mediaSession.setActionHandler('nexttrack', isAudio ? () => step(1) : null);
+                navigator.mediaSession.setActionHandler('previoustrack', isAudio ? () => step(-1) : null);
             } catch (e) {}
         }
+
+        // Reopen the folder you were in (e.g. after the share sheet or switching apps)
+        try {
+            const v = sessionStorage.getItem('radiaki-view');
+            if (v && document.getElementById('view-' + v)) go(v);
+        } catch (e) {}
     </script>
 </body>
 </html>
